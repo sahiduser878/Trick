@@ -1,0 +1,6 @@
+{
+  "name": "Task King",
+  "description": "Premium black-and-gold task and rewards platform with verified submissions, transparent reward ledger, daily challenges, leaderboard, support tickets, and role-based admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

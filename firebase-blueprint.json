@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered Task King member profile, age compliance, and verified progress totals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "description": "Unique handle (3-30 chars)" },
+        "email": { "type": "string", "description": "Verified account email" },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL" },
+        "bio": { "type": "string", "description": "Optional user bio" },
+        "ageBracket": { "type": "string", "enum": ["UNDER_18", "ADULT_18_PLUS"] },
+        "guardianEmail": { "type": "string", "description": "Optional guardian contact email for minors" },
+        "guardianConsent": { "type": "boolean" },
+        "emailVerified": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "role": { "type": "string", "enum": ["MEMBER", "ADMIN"] },
+        "approvedPoints": { "type": "integer" },
+        "pendingPoints": { "type": "integer" },
+        "completedTasksCount": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "badges": { "type": "array" },
+        "privacyPublicLeaderboard": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "termsAccepted": { "type": "boolean" },
+        "suspiciousFlags": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "username", "email", "ageBracket", "guardianConsent", "emailVerified", "accountStatus", "role", "approvedPoints", "pendingPoints", "completedTasksCount", "streakDays", "badges", "privacyPublicLeaderboard", "notificationsEnabled", "termsAccepted", "suspiciousFlags", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username reservation preventing duplicate accounts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "PII-free verified leaderboard ranking record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "tierBadge": { "type": "string", "enum": ["CHALLENGER", "KNIGHT", "ROYAL", "KING"] },
+        "approvedPoints": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "monthlyPoints": { "type": "integer" },
+        "dailyPoints": { "type": "integer" },
+        "completedTasksCount": { "type": "integer" },
+        "visible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "tierBadge", "approvedPoints", "weeklyPoints", "monthlyPoints", "dailyPoints", "completedTasksCount", "visible", "updatedAt"]
+    },
+    "SponsorAccount": {
+      "title": "SponsorAccount",
+      "description": "Legitimate sponsor funding account backing task rewards.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "organization": { "type": "string" },
+        "description": { "type": "string" },
+        "allocatedBudgetPoints": { "type": "integer" },
+        "spentPoints": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "organization", "description", "allocatedBudgetPoints", "spentPoints", "status", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Daily, Special, or Weekly reward task funded by platform or verified sponsor.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["DAILY", "SPECIAL", "WEEKLY"] },
+        "taskType": { "type": "string", "enum": ["CHECK_IN", "QUIZ", "EDUCATION", "SPONSORED", "FEEDBACK", "REVIEW", "COMMUNITY", "MULTI_STEP"] },
+        "instructions": { "type": "string" },
+        "rewardPoints": { "type": "integer" },
+        "sponsorId": { "type": "string" },
+        "sponsorName": { "type": "string" },
+        "deadlineAt": { "type": "string", "format": "date-time" },
+        "eligibilityNote": { "type": "string" },
+        "minAge": { "type": "integer" },
+        "requiresProof": { "type": "boolean" },
+        "proofHint": { "type": "string" },
+        "quizQuestion": { "type": "string" },
+        "quizOptions": { "type": "array" },
+        "quizCorrectIndex": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED", "ARCHIVED", "EXPIRED"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "taskType", "instructions", "rewardPoints", "sponsorId", "sponsorName", "deadlineAt", "eligibilityNote", "minAge", "requiresProof", "proofHint", "quizOptions", "quizCorrectIndex", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TaskSubmission": {
+      "title": "TaskSubmission",
+      "description": "User submission and proof verification state for a task.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "taskId": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "taskCategory": { "type": "string" },
+        "rewardPoints": { "type": "integer" },
+        "sponsorId": { "type": "string" },
+        "sponsorName": { "type": "string" },
+        "status": { "type": "string", "enum": ["STARTED", "SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED"] },
+        "proofText": { "type": "string" },
+        "proofImageUri": { "type": "string" },
+        "quizSelectedIndex": { "type": "integer" },
+        "rejectionReason": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "transactionRef": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "taskId", "taskTitle", "taskCategory", "rewardPoints", "sponsorId", "sponsorName", "status", "proofText", "quizSelectedIndex", "createdAt", "updatedAt"]
+    },
+    "RewardLedgerEntry": {
+      "title": "RewardLedgerEntry",
+      "description": "Immutable transparent reward ledger entry with unique transaction ID.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "taskId": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "submissionId": { "type": "string" },
+        "sponsorId": { "type": "string" },
+        "sponsorName": { "type": "string" },
+        "amountPoints": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "note": { "type": "string" },
+        "verifiedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transactionId", "userId", "username", "taskId", "taskTitle", "submissionId", "sponsorId", "sponsorName", "amountPoints", "status", "note", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "User notification for approvals, rejections, rewards, announcements, and security alerts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string", "enum": ["NEW_TASK", "APPROVED", "REJECTED", "REWARD", "ANNOUNCEMENT", "SECURITY"] },
+        "read": { "type": "boolean" },
+        "relatedId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "type", "read", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Admin-published announcement or maintenance banner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "priority": { "type": "string", "enum": ["INFO", "PROMO", "MAINTENANCE"] },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "priority", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User customer support ticket with admin reply tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "subject": { "type": "string" },
+        "category": { "type": "string", "enum": ["TASK_ISSUE", "REWARD_LEDGER", "ACCOUNT", "COMPLIANCE", "OTHER"] },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "RESOLVED"] },
+        "adminReply": { "type": "string" },
+        "repliedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "subject", "category", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Role-based admin authorization record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "MODERATOR"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and administrative audit log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetCollection": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetCollection", "targetId", "details", "severity", "createdAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global withdrawal compliance gate and maintenance settings.",
+      "type": "object",
+      "properties": {
+        "withdrawalEnabled": { "type": "boolean" },
+        "withdrawalComplianceReason": { "type": "string" },
+        "minWithdrawalPoints": { "type": "integer" },
+        "maxWithdrawalPoints": { "type": "integer" },
+        "withdrawalFeePercent": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["withdrawalEnabled", "withdrawalComplianceReason", "minWithdrawalPoints", "maxWithdrawalPoints", "withdrawalFeePercent", "maintenanceMode", "maintenanceMessage", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profile, compliance status, and balances"
+    },
+    "/usernames/{usernameKey}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Duplicate username reservation index"
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "PII-free public verified ranking entries"
+    },
+    "/sponsor_accounts/{sponsorId}": {
+      "schema": { "$ref": "#/entities/SponsorAccount" },
+      "description": "Verified sponsor funding accounts"
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Daily, special, and weekly tasks"
+    },
+    "/task_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/TaskSubmission" },
+      "description": "Task submissions with proof and admin review status"
+    },
+    "/reward_ledger/{ledgerId}": {
+      "schema": { "$ref": "#/entities/RewardLedgerEntry" },
+      "description": "Transparent reward ledger with unique transaction IDs"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User-scoped notifications and security alerts"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Platform announcements and maintenance notices"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets and admin replies"
+    },
+    "/admin_users/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin and moderator records"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and admin audit trail"
+    },
+    "/platform_config/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Platform compliance and withdrawal readiness settings"
+    }
+  }
+}
